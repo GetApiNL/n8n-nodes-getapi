@@ -20,6 +20,12 @@ export const propertyOperations: INodeProperties[] = [
 				},
 			},
 			{
+				name: 'Get Energy Labels by Postcode',
+				value: 'energyLabelsByPostcode',
+				description: 'Get the number of homes per energy label class for a postcode or postcode area',
+				action: 'Get energy labels by postcode',
+			},
+			{
 				name: 'Get Property Data',
 				value: 'propertyData',
 				description: 'Get combined property data: BAG, energy label, WOZ value and more',
@@ -70,6 +76,24 @@ export const propertyFields: INodeProperties[] = [
 		routing: { send: { type: 'query', property: 'zipcode' } },
 	},
 	{
+		displayName: 'Postcode or Postcode Area',
+		name: 'postcodeArea',
+		type: 'string',
+		required: true,
+		default: '',
+		placeholder: '1012',
+		description: 'A postcode area (1012) or a full postcode (1012LG)',
+		displayOptions: { show: { resource: ['property'], operation: ['energyLabelsByPostcode'] } },
+		routing: {
+			request: {
+				method: 'GET',
+				url: '=/v1/property/energy-label/postcode/{{ toPathSegment(String($value).replace(/\\s+/g, "")) }}',
+				ignoreHttpStatusErrors: true,
+			},
+			output: { postReceive: [handleResponse()] },
+		},
+	},
+	{
 		displayName: 'House Number',
 		name: 'houseNumber',
 		type: 'number',
@@ -85,5 +109,20 @@ export const propertyFields: INodeProperties[] = [
 		},
 		routing: { send: { type: 'query', property: 'house_number' } },
 	},
-	houseExtras('property', ['wozValue', 'propertyData', 'energyLabel']),
+	houseExtras('property', ['wozValue', 'propertyData']),
+	houseExtras(
+		'property',
+		['energyLabel'],
+		[
+			{
+				displayName: 'Live',
+				name: 'live',
+				type: 'boolean',
+				default: true,
+				description:
+					'Whether to skip the cache and request the label directly from EP-Online. This can take up to 30 seconds and fails when EP-Online is down.',
+				routing: { send: { type: 'query', property: 'live' } },
+			},
+		],
+	),
 ];

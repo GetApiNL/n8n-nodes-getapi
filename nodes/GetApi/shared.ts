@@ -25,7 +25,7 @@ const ERROR_MESSAGES: Record<number, { message: string; description: string }> =
 	},
 	402: {
 		message: 'No credits left',
-		description: 'Your GetAPI credits are used up. Top up or wait for your monthly credits to renew.',
+		description: 'Your GetAPI credits are used up. Top up your balance to continue.',
 	},
 	403: {
 		message: 'Access denied',
@@ -37,7 +37,7 @@ const ERROR_MESSAGES: Record<number, { message: string; description: string }> =
 	},
 	503: {
 		message: 'Data source temporarily unavailable',
-		description: 'The underlying register (for example KVK or VIES) did not respond. Retry later.',
+		description: 'The underlying register (for example KVK, VIES or EP-Online) did not respond. Retry later.',
 	},
 };
 
@@ -84,7 +84,11 @@ export function request(method: 'GET' | 'POST', url: string) {
 }
 
 /** Optional house letter and house number addition, shared by the address-based operations. */
-export function houseExtras(resource: string, operations: string[]): INodeProperties {
+export function houseExtras(
+	resource: string,
+	operations: string[],
+	extraOptions: INodeProperties[] = [],
+): INodeProperties {
 	return {
 		displayName: 'Additional Fields',
 		name: 'additionalFields',
@@ -110,6 +114,7 @@ export function houseExtras(resource: string, operations: string[]): INodeProper
 					'The addition without a hyphen, keeping leading zeros, for example 03 (not 3 or C-03)',
 				routing: { send: { type: 'query', property: 'house_number_addition' } },
 			},
+			...extraOptions,
 		],
 	};
 }
