@@ -1,6 +1,6 @@
 # n8n-nodes-getapi
 
-This is an n8n community node for [GetAPI.nl](https://getapi.nl/?utm_source=n8n&utm_medium=integration&utm_campaign=n8n-node). It gives your n8n workflows access to Dutch company, address, property and validation data with a single API key.
+This is an n8n community node for [GetAPI.nl](https://getapi.nl/?utm_source=n8n&utm_medium=integration&utm_campaign=n8n-node). It gives your n8n workflows access to Dutch company, address, property, ISDE subsidy and validation data with a single API key.
 
 GetAPI collects, normalizes and publishes this data itself, under its own domain, API and account. You do not need separate accounts or keys for the KVK, BAG or VIES registers: one GetAPI key covers everything in this node.
 
@@ -36,8 +36,14 @@ Follow the [community nodes installation guide](https://docs.n8n.io/integrations
 ### Property
 
 - **Get WOZ Value**: the WOZ value of a property, including the last three years.
-- **Get Energy Label**: the registered energy label (EP-Online) for an address.
+- **Get Energy Label**: the registered energy label (EP-Online) for an address. Add the field Live to skip the cache.
+- **Get Energy Labels by Postcode**: the number of homes per label class, building type and construction period for a postcode or postcode area.
 - **Get Property Data**: combined property data (BAG, energy label, WOZ value and more).
+
+### ISDE Subsidy
+
+- **Search**: find heat pumps, solar water heaters, insulation, glass and ventilation on the RVO lists by brand, model or meldcode.
+- **Get**: get the product details and subsidy amount for a meldcode.
 
 ### Validation
 
@@ -58,6 +64,10 @@ The credential test uses a free endpoint, so testing your key never costs a cred
 ## Credits
 
 Every successful call that returns data costs credits. Empty results and errors are free. Examples: KVK search, EU VAT validation and energy label cost 1 credit, a WOZ value costs 10 credits. See the [GetAPI documentation](https://getapi.nl/tarieven) for the current price of each endpoint.
+
+## API spec
+
+This node follows the [OpenAPI spec](https://getapi.nl/openapi.json) of 1 January 2027. New in that version: ISDE meldcodes, energy labels by postcode and the Live option for energy labels. See the [changelog](CHANGELOG.md).
 
 ## Example workflow
 
