@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - run: npm run build
+
+      - name: Verify client header matches package.json version
+        run: |
+          PKG="n8n-nodes-getapi/$(node -p "require('./package.json').version")"
+          grep -qF "const CLIENT = '$PKG';" nodes/GetApi/GetApi.node.ts || {
+            echo "CLIENT in GetApi.node.ts does not match $PKG"
+            exit 1
+          }
